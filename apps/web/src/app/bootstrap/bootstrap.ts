@@ -31,11 +31,8 @@ export async function bootstrap(): Promise<void> {
 
     // Step 3 — Backend auth
     if (ctx.isMock) {
-      // Dev mode — no real initData, skip auth, populate mock user.
       setDevModeAuth();
-      console.warn('[bootstrap] Dev mode — using mock auth.');
     } else {
-      // Real Telegram — authenticate with backend.
       await authenticate(ctx.initDataRaw, ctx.platform, env.appVersion);
       track('auth_success');
     }

@@ -12,9 +12,7 @@ const bot = new Bot(env.botToken);
 // ---------------------------------------------------------------------------
 
 function playKeyboard(): InlineKeyboard {
-  // webApp button requires a valid HTTPS URL; fall back to a regular URL button
-  // until the Mini App is deployed.
-  return new InlineKeyboard().url('🎮 Play 90s Match', env.miniAppUrl);
+  return new InlineKeyboard().webApp('🎮 Play 90s Match', env.miniAppUrl);
 }
 
 // ---------------------------------------------------------------------------

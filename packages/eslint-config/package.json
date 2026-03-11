@@ -1,0 +1,22 @@
+{
+  "name": "@90s-match/eslint-config",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared ESLint configuration for 90s Match",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./browser": "./browser.js",
+    "./node": "./node.js"
+  },
+  "files": [
+    "index.js",
+    "browser.js",
+    "node.js"
+  ],
+  "peerDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0"
+  }
+}

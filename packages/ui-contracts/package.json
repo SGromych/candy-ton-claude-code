@@ -1,0 +1,29 @@
+{
+  "name": "@90s-match/ui-contracts",
+  "version": "0.0.1",
+  "private": true,
+  "description": "DTO types and API contracts for 90s Match",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "clean": "rimraf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@90s-match/shared": "workspace:*",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@90s-match/tsconfig": "workspace:*",
+    "rimraf": "^6.0.0",
+    "typescript": "^5.5.0"
+  }
+}

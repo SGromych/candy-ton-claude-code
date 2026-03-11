@@ -1,0 +1,30 @@
+{
+  "name": "web",
+  "version": "0.0.1",
+  "private": true,
+  "description": "90s Match — Telegram Mini App client (Vite + Phaser)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "clean": "rimraf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "@90s-match/game-core": "workspace:*",
+    "@90s-match/shared": "workspace:*",
+    "@90s-match/ui-contracts": "workspace:*",
+    "phaser": "^3.80.0",
+    "@tma.js/sdk": "^2.0.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@90s-match/eslint-config": "workspace:*",
+    "@90s-match/tsconfig": "workspace:*",
+    "rimraf": "^6.0.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.3.0"
+  }
+}

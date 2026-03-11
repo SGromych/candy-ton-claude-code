@@ -1,0 +1,41 @@
+{
+  "name": "90s-match",
+  "version": "0.0.1",
+  "private": true,
+  "description": "90s Match — Telegram Mini App match-3 game",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "dev:bot": "pnpm --filter bot dev",
+    "build": "pnpm -r build",
+    "build:web": "pnpm --filter web build",
+    "build:api": "pnpm --filter api build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "clean": "pnpm -r clean && rimraf node_modules",
+    "infra:up": "docker compose up postgres redis -d",
+    "infra:down": "docker compose down",
+    "infra:reset": "docker compose down -v && docker compose up postgres redis -d",
+    "db:generate": "pnpm --filter api db:generate",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:migrate:deploy": "pnpm --filter api db:migrate:deploy",
+    "db:seed": "pnpm --filter api db:seed",
+    "db:setup": "pnpm db:migrate && pnpm db:generate && pnpm db:seed",
+    "docker:full": "docker compose --profile full up --build -d"
+  },
+  "devDependencies": {
+    "@90s-match/eslint-config": "workspace:*",
+    "@90s-match/tsconfig": "workspace:*",
+    "@typescript-eslint/eslint-plugin": "^8.0.0",
+    "@typescript-eslint/parser": "^8.0.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.3.0",
+    "rimraf": "^6.0.0",
+    "typescript": "^5.5.0"
+  }
+}

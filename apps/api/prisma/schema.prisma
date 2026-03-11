@@ -1,0 +1,156 @@
+// Prisma Schema — 90s Match
+// Full entity definitions implemented in Phase 3.
+// This schema defines the complete domain model for the MVP.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// User — local player record created on first Telegram auth
+// ──────────────────────────────────────────────────────────────────────────────
+model User {
+  id             String    @id @default(uuid())
+  telegramUserId String    @unique @map("telegram_user_id")
+  username       String?
+  firstName      String    @map("first_name")
+  lastName       String?   @map("last_name")
+  languageCode   String?   @map("language_code")
+  avatarUrl      String?   @map("avatar_url")
+  isBlocked      Boolean   @default(false) @map("is_blocked")
+  bestScore      Int       @default(0) @map("best_score")
+  totalGames     Int       @default(0) @map("total_games")
+  totalWins      Int       @default(0) @map("total_wins")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  lastSeenAt     DateTime  @default(now()) @map("last_seen_at")
+
+  authSessions      AuthSession[]
+  gameSessions      GameSession[]
+  scoreSubmissions  ScoreSubmission[]
+  leaderboardEntries LeaderboardEntry[]
+  telemetryEvents   TelemetryEvent[]
+
+  @@index([telegramUserId])
+  @@map("users")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// AuthSession — one app session per auth (JWT identity)
+// ──────────────────────────────────────────────────────────────────────────────
+model AuthSession {
+  id         String    @id @default(uuid())
+  userId     String    @map("user_id")
+  tokenId    String    @unique @map("token_id")
+  issuedAt   DateTime  @default(now()) @map("issued_at")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  deviceInfo String?   @map("device_info")
+  platform   String?
+  appVersion String?   @map("app_version")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenId])
+  @@map("auth_sessions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// GameSession — one started match
+// ──────────────────────────────────────────────────────────────────────────────
+model GameSession {
+  id                  String    @id @default(uuid())
+  userId              String    @map("user_id")
+  sessionStatus       String    @default("active") @map("session_status")
+  seed                String
+  boardConfigVersion  String    @default("1.0") @map("board_config_version")
+  rulesVersion        String    @default("1.0") @map("rules_version")
+  startedAt           DateTime  @default(now()) @map("started_at")
+  finishedAt          DateTime? @map("finished_at")
+  expiresAt           DateTime  @map("expires_at")
+  movesLimit          Int       @map("moves_limit")
+  targetScore         Int       @map("target_score")
+  finalScore          Int?      @map("final_score")
+  movesUsed           Int?      @map("moves_used")
+  win                 Boolean?
+  submitStatus        String    @default("pending") @map("submit_status")
+  verificationStatus  String    @default("pending") @map("verification_status")
+
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scoreSubmissions ScoreSubmission[]
+
+  @@index([userId])
+  @@index([userId, startedAt])
+  @@index([sessionStatus])
+  @@map("game_sessions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// ScoreSubmission — submitted game result (one per GameSession)
+// ──────────────────────────────────────────────────────────────────────────────
+model ScoreSubmission {
+  id            String    @id @default(uuid())
+  gameSessionId String    @unique @map("game_session_id")
+  userId        String    @map("user_id")
+  score         Int
+  payloadJson   Json      @map("payload_json")
+  receivedAt    DateTime  @default(now()) @map("received_at")
+  acceptedAt    DateTime? @map("accepted_at")
+  rejectedAt    DateTime? @map("rejected_at")
+  rejectReason  String?   @map("reject_reason")
+
+  gameSession GameSession @relation(fields: [gameSessionId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([gameSessionId])
+  @@index([userId])
+  @@map("score_submissions")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// LeaderboardEntry — materialized leaderboard rows
+// ──────────────────────────────────────────────────────────────────────────────
+model LeaderboardEntry {
+  id         String   @id @default(uuid())
+  periodType String   @map("period_type")
+  periodKey  String   @map("period_key")
+  userId     String   @map("user_id")
+  bestScore  Int      @map("best_score")
+  rank       Int
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([periodType, periodKey, userId])
+  @@index([periodType, periodKey, rank])
+  @@map("leaderboard_entries")
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
+// TelemetryEvent — analytics event log
+// ──────────────────────────────────────────────────────────────────────────────
+model TelemetryEvent {
+  id            String   @id @default(uuid())
+  userId        String?  @map("user_id")
+  gameSessionId String?  @map("game_session_id")
+  eventName     String   @map("event_name")
+  eventTime     DateTime @map("event_time")
+  payloadJson   Json?    @map("payload_json")
+  appVersion    String?  @map("app_version")
+  platform      String?
+  buildType     String?  @map("build_type")
+  receivedAt    DateTime @default(now()) @map("received_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventName, eventTime])
+  @@index([userId])
+  @@index([gameSessionId])
+  @@map("telemetry_events")
+}

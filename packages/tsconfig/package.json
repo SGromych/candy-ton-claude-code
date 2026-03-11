@@ -1,0 +1,16 @@
+{
+  "name": "@90s-match/tsconfig",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Shared TypeScript configurations for 90s Match",
+  "exports": {
+    "./base.json": "./base.json",
+    "./node.json": "./node.json",
+    "./browser.json": "./browser.json"
+  },
+  "files": [
+    "base.json",
+    "node.json",
+    "browser.json"
+  ]
+}
